@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Version>1.0.0</Version>
+    <Authors>Mark Kikhtenko</Authors>
+    <Product>FlashCheck</Product>
+    <Copyright>Copyright (c) 2026 Mark Kikhtenko</Copyright>
+    <RepositoryUrl>https://github.com/markKikhtenko/flashcheck</RepositoryUrl>
+    <NeutralLanguage>ru-RU</NeutralLanguage>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

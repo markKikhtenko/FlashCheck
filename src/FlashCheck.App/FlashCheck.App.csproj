@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>FlashCheck.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>FlashCheck</AssemblyName>
+    <ApplicationIcon>..\..\assets\flashcheck.ico</ApplicationIcon>
+    <RollForward>LatestMinor</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FlashCheck.Core\FlashCheck.Core.csproj" />
+    <ProjectReference Include="..\FlashCheck.Windows\FlashCheck.Windows.csproj" />
+    <ProjectReference Include="..\FlashCheck.Update\FlashCheck.Update.csproj" />
+  </ItemGroup>
+</Project>
