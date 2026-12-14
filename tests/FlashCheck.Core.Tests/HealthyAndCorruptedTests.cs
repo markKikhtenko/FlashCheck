@@ -205,12 +205,12 @@ public class CorruptedBlocksTests
     [Fact]
     public void SustainedWriteDrop_DetectedAsInstability()
     {
-        // 128 МиБ быстрых записей, затем скорость падает втрое — типичное поведение дешёвых карт.
+        // 96 МиБ быстрых записей, затем скорость падает втрое — типичное поведение дешёвых карт.
         using var device = new EmulatedBlockDevice(256 * TestFactory.MiB,
             performance: new EmulatedPerformance
             {
                 WriteBytesPerSecond = 40_000_000,
-                FastWriteBudgetBytes = 128 * TestFactory.MiB,
+                FastWriteBudgetBytes = 96 * TestFactory.MiB,
                 SlowdownFactor = 3,
             });
         using var volume = new EmulatedBlockVolume(device);
