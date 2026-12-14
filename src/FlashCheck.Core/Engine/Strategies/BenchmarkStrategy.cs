@@ -107,8 +107,16 @@ public sealed class BenchmarkStrategy
 
         var timeline = result.SpeedSamples.Where(s => s.TimeSeconds >= writeStart).Select(s => s.WriteMbps).ToList();
         var stability = StabilityAnalyzer.Analyze(timeline, options.StabilityDropRatio);
+        int writeSpeedDrops = stability.Drops;
+        // На сильно загруженной системе точки временного ряда могут усреднить границу
+        // быстрого кэша. Сравнение средних фаз сохраняет обнаружение устойчивого падения.
+        if (stabilitySeconds > 0 && writeSpeedDrops == 0 && seqWrite > 0 && sustained > 0 &&
+            sustained < seqWrite * options.StabilityDropRatio)
+        {
+            writeSpeedDrops = 1;
+        }
         ctx.Log(LogLevel.Info, stabilitySeconds > 0
-            ? $"последовательная запись {Formatting.Mbps(seqWrite)}; устойчивая скорость при длительной записи {Formatting.Mbps(sustained)}; разброс {Formatting.Mbps(stability.MinMbps)}–{Formatting.Mbps(stability.MaxMbps)}; существенных падений: {stability.Drops}"
+            ? $"последовательная запись {Formatting.Mbps(seqWrite)}; устойчивая скорость при длительной записи {Formatting.Mbps(sustained)}; разброс {Formatting.Mbps(stability.MinMbps)}–{Formatting.Mbps(stability.MaxMbps)}; существенных падений: {writeSpeedDrops}"
             : $"последовательная запись {Formatting.Mbps(seqWrite)}; разброс {Formatting.Mbps(stability.MinMbps)}–{Formatting.Mbps(stability.MaxMbps)}");
 
         var random = new byte[randomBlock];
@@ -159,7 +167,7 @@ public sealed class BenchmarkStrategy
                 WriteLatencyP99Ms = write.P99Ms,
                 MinWriteMbps = stability.MinMbps,
                 MaxWriteMbps = stability.MaxMbps,
-                WriteSpeedDrops = stability.Drops,
+                WriteSpeedDrops = writeSpeedDrops,
                 IoErrorCount = ioErrors,
                 CacheBypassed = raw is not null || volume.UsesUnbufferedIo,
             };
