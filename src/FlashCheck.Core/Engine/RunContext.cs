@@ -27,6 +27,8 @@ public sealed record RunSnapshot
     public required int SampleCount { get; init; }
     public required int ErrorListCount { get; init; }
     public required IReadOnlyList<MapSegment> Map { get; init; }
+    public required IReadOnlyList<SpeedSample> SpeedSamples { get; init; }
+    public required IReadOnlyList<LogEntry> Log { get; init; }
 }
 
 /// <summary>
@@ -329,6 +331,8 @@ public sealed class RunContext : IDisposable
                 SampleCount = _result.SpeedSamples.Count,
                 ErrorListCount = _result.Errors.Count,
                 Map = segments,
+                SpeedSamples = [.. _result.SpeedSamples],
+                Log = [.. _result.Log],
             };
         }
     }

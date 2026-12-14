@@ -1,2 +1,7 @@
 <Solution>
+  <Project Path="src/FlashCheck.Core/FlashCheck.Core.csproj" />
+  <Project Path="src/FlashCheck.Windows/FlashCheck.Windows.csproj" />
+  <Project Path="src/FlashCheck.Update/FlashCheck.Update.csproj" />
+  <Project Path="src/FlashCheck.App/FlashCheck.App.csproj" />
+  <Project Path="tests/FlashCheck.Core.Tests/FlashCheck.Core.Tests.csproj" />
 </Solution>

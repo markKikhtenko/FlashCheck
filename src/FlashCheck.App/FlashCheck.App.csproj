@@ -6,7 +6,6 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>FlashCheck</AssemblyName>
-    <ApplicationIcon>..\..\assets\flashcheck.ico</ApplicationIcon>
     <RollForward>LatestMinor</RollForward>
   </PropertyGroup>
   <ItemGroup>

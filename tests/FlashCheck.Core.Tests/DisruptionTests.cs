@@ -40,7 +40,7 @@ public class DisruptionTests
     }
 
     [Fact]
-    public void Cancellation_DuringDestructive_Inconclusive()
+    public async Task Cancellation_DuringDestructive_Inconclusive()
     {
         using var device = new EmulatedBlockDevice(512 * TestFactory.MiB,
             performance: new EmulatedPerformance { WriteBytesPerSecond = 8_000_000, ReadBytesPerSecond = 20_000_000 });
@@ -55,9 +55,9 @@ public class DisruptionTests
         var runTask = Task.Run(() => engine.Run(request, ctx, cts.Token));
         var deadline = DateTime.UtcNow.AddSeconds(60);
         while (ctx.Snapshot().OverallPercent < 10 && DateTime.UtcNow < deadline)
-            Thread.Sleep(20);
+            await Task.Delay(20);
         cts.Cancel();
-        var result = runTask.GetAwaiter().GetResult();
+        var result = await runTask;
         collector.Dispose();
 
         Assert.Equal(Termination.Cancelled, result.Termination);

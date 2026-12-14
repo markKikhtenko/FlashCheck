@@ -1,0 +1,22 @@
+name: Предложение
+description: Предложить улучшение FlashCheck
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему решает предложение?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Предлагаемое решение
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Влияние на безопасность данных
+      description: Укажите, меняет ли функция правила выбора устройства или записи.
