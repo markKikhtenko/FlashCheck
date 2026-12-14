@@ -182,7 +182,7 @@
                                     <TextBlock Text="{Binding Session.StageTitle}" FontWeight="SemiBold" DockPanel.Dock="Left"/>
                                     <TextBlock Text="{Binding Session.OverallPercent, StringFormat={}{0:F1}%}" DockPanel.Dock="Right"/>
                                 </DockPanel>
-                                <ProgressBar Grid.Row="1" Value="{Binding Session.OverallPercent}" Maximum="100" Margin="0,8,0,10"/>
+                                <ProgressBar Grid.Row="1" Value="{Binding Session.OverallPercent, Mode=OneWay}" Maximum="100" Margin="0,8,0,10"/>
                                 <UniformGrid Grid.Row="2" Columns="5">
                                     <StackPanel><TextBlock Text="{Binding Session.WriteSpeed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="WriteCaption" Text="Запись" Style="{StaticResource MetricCaption}"/></StackPanel>
                                     <StackPanel><TextBlock Text="{Binding Session.ReadSpeed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ReadCaption" Text="Чтение" Style="{StaticResource MetricCaption}"/></StackPanel>
