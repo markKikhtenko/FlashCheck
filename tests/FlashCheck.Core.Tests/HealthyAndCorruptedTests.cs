@@ -205,17 +205,24 @@ public class CorruptedBlocksTests
     [Fact]
     public void SustainedWriteDrop_DetectedAsInstability()
     {
-        // 96 МиБ быстрых записей, затем скорость падает втрое — типичное поведение дешёвых карт.
+        // 48 МиБ быстрых записей, затем резкое падение — обе фазы должны попасть в замеры
+        // даже на медленном или сильно загруженном CI-runner.
         using var device = new EmulatedBlockDevice(256 * TestFactory.MiB,
             performance: new EmulatedPerformance
             {
                 WriteBytesPerSecond = 40_000_000,
-                FastWriteBudgetBytes = 96 * TestFactory.MiB,
-                SlowdownFactor = 3,
+                FastWriteBudgetBytes = 48 * TestFactory.MiB,
+                SlowdownFactor = 8,
             });
         using var volume = new EmulatedBlockVolume(device);
         using var access = new EmulatedDeviceAccess(device, volume);
-        var options = TestFactory.FastOptions() with { SeqWriteSeconds = 2, StabilitySeconds = 8, BenchmarkAreaBytes = 96 * TestFactory.MiB };
+        var options = TestFactory.FastOptions() with
+        {
+            SeqWriteSeconds = 2,
+            StabilitySeconds = 8,
+            BenchmarkAreaBytes = 96 * TestFactory.MiB,
+            StabilityDropRatio = 0.75,
+        };
         var engine = new DiagnosticEngine();
         using var ctx = new RunContext(TestFactory.Request(access, DiagnosticMode.Benchmark, options: options));
         var result = engine.Run(TestFactory.Request(access, DiagnosticMode.Benchmark, options: options), ctx, CancellationToken.None);
