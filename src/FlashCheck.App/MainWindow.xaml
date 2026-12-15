@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:FlashCheck.App.Controls"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="FlashCheck — диагностика накопителей"
+        Icon="Assets/FlashCheck.ico"
         Width="1280" Height="820" MinWidth="1080" MinHeight="700"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown"
@@ -198,15 +199,7 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="232"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
-                        <Border Width="30" Height="30" CornerRadius="8">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FF79A3FF" Offset="0"/><GradientStop Color="#FF4E6FE8" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock Text="FC" Foreground="White" FontWeight="Bold" FontSize="12"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Image Width="32" Height="32" Source="Assets/FlashCheck.png" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="FlashCheck" FontSize="15" FontWeight="SemiBold"/>
                             <TextBlock x:Name="AppSubtitle" Text="Диагностика накопителей" Style="{StaticResource MutedText}" FontSize="10"/>

@@ -5,9 +5,14 @@
     <RootNamespace>FlashCheck.App</RootNamespace>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\FlashCheck.ico</ApplicationIcon>
     <AssemblyName>FlashCheck</AssemblyName>
     <RollForward>LatestMinor</RollForward>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\FlashCheck.ico" />
+    <Resource Include="Assets\FlashCheck.png" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlashCheck.Core\FlashCheck.Core.csproj" />
     <ProjectReference Include="..\FlashCheck.Windows\FlashCheck.Windows.csproj" />
