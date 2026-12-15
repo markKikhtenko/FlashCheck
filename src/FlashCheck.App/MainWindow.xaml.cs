@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using FlashCheck.App.Localization;
 using FlashCheck.App.Services;
 using FlashCheck.App.ViewModels;
@@ -35,6 +36,40 @@ public partial class MainWindow : Window
         _initializing = false;
         ApplyLocalization();
         UpdateDownloadButton();
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source && FindVisualParent<Button>(source) is not null)
+            return;
+
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximized();
+            return;
+        }
+
+        if (e.LeftButton == MouseButtonState.Pressed)
+            DragMove();
+    }
+
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void MaximizeButton_Click(object sender, RoutedEventArgs e) => ToggleMaximized();
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_StateChanged(object? sender, EventArgs e) =>
+        MaximizeButton.Content = WindowState == WindowState.Maximized ? "❐" : "□";
+
+    private void ToggleMaximized() =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
+    {
+        for (DependencyObject? current = child; current is not null; current = VisualTreeHelper.GetParent(current))
+            if (current is T match) return match;
+        return null;
     }
 
     private void Window_Closing(object? sender, CancelEventArgs e)

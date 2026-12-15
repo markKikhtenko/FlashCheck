@@ -2,11 +2,27 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:FlashCheck.App.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="FlashCheck — диагностика накопителей"
-        Width="1220" Height="800" MinWidth="980" MinHeight="650"
-        WindowStartupLocation="CenterScreen"
-        Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown">
+        Width="1280" Height="820" MinWidth="1080" MinHeight="700"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown"
+        StateChanged="Window_StateChanged">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
     <Window.Resources>
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        </Style>
+        <Style x:Key="PageSubtitle" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
         <Style x:Key="MetricValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -14,415 +30,537 @@
         </Style>
         <Style x:Key="MetricCaption" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
             <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
         </Style>
+
+        <Style x:Key="WindowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+
+        <Style x:Key="MainNavigationTabs" TargetType="TabControl">
+            <Setter Property="TabStripPlacement" Value="Left"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="232"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="0,0,1,0" Padding="14,20,14,16">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="РАЗДЕЛЫ" Foreground="{DynamicResource SubtleBrush}" FontSize="10"
+                                               FontWeight="Bold" Margin="12,0,0,10"/>
+                                    <TabPanel Grid.Row="1" IsItemsHost="True"/>
+                                    <Border Grid.Row="2" Style="{StaticResource SubCard}" Padding="12" Margin="0">
+                                        <StackPanel>
+                                            <TextBlock Text="Быстрые команды" FontWeight="SemiBold" FontSize="12"/>
+                                            <TextBlock Text="F5  обновить устройства" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                                            <TextBlock Text="Esc  остановить проверку" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Background="{DynamicResource BgBrush}">
+                                <ContentPresenter ContentSource="SelectedContent" Margin="26,22,26,18"
+                                                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavigationTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="NavItem" Background="Transparent" CornerRadius="9" Margin="0,2" Padding="12,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{TemplateBinding Tag}" FontSize="16" Foreground="{TemplateBinding Foreground}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                <ContentPresenter Grid.Column="1" ContentSource="Header" Margin="8,0,0,0"
+                                                  VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavItem" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="NavItem" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ContentTabs" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <TabPanel IsItemsHost="True" Margin="0,0,0,12"/>
+                            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ContentTabItem" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Pill" Background="Transparent" CornerRadius="7" Padding="12,7" Margin="0,0,5,0">
+                            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="GridLinesVisibility" Value="Horizontal"/>
             <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="RowBackground" Value="{DynamicResource CardBrush}"/>
-            <Setter Property="AlternatingRowBackground" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="RowBackground" Value="Transparent"/>
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource CardAltBrush}"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="CanUserDeleteRows" Value="False"/>
             <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="RowHeight" Value="40"/>
         </Style>
         <Style TargetType="DataGridCell">
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="6,5"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="9,6"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Trigger>
+            </Style.Triggers>
+        </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CardAltBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="Padding" Value="6"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="9,9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </Window.Resources>
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="50"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="32"/>
+            </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="18,12">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0">
-                        <TextBlock Text="FC" Foreground="White" FontWeight="Bold" FontSize="14"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel>
-                        <TextBlock Text="FlashCheck" FontSize="18" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="AppSubtitle" Text="Диагностика USB-флешек и карт памяти" Style="{StaticResource MutedText}"/>
+            <Border Grid.Row="0" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="232"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <Border Width="30" Height="30" CornerRadius="8">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FF79A3FF" Offset="0"/><GradientStop Color="#FF4E6FE8" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="FC" Foreground="White" FontWeight="Bold" FontSize="12"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="FlashCheck" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="AppSubtitle" Text="Диагностика накопителей" Style="{StaticResource MutedText}" FontSize="10"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Update.VersionLabel}" Style="{StaticResource MutedText}"
-                           VerticalAlignment="Center"/>
-            </DockPanel>
-        </Border>
+                    <Border Grid.Column="1" HorizontalAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="9,4">
+                        <TextBlock Text="{Binding Update.VersionLabel}" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"/>
+                    </Border>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="—" Style="{StaticResource WindowButton}" Click="MinimizeButton_Click"/>
+                        <Button x:Name="MaximizeButton" Content="□" Style="{StaticResource WindowButton}" Click="MaximizeButton_Click"/>
+                        <Button Content="×" Style="{StaticResource WindowButton}" FontSize="20" Click="CloseButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-        <TabControl x:Name="MainTabs" Grid.Row="1" Margin="16,10,16,8">
-            <TabItem x:Name="DiagnosticsTab" Header="Диагностика">
-                <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="330"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+            <TabControl x:Name="MainTabs" Grid.Row="1" Style="{StaticResource MainNavigationTabs}">
+                <TabItem x:Name="DiagnosticsTab" Header="Диагностика" Tag="◉" Style="{StaticResource NavigationTabItem}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="Диагностика накопителя" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="Проверьте реальную ёмкость, целостность и скорость накопителя" Style="{StaticResource PageSubtitle}"/>
+                        </StackPanel>
 
-                    <Grid Grid.Column="0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Style="{StaticResource Card}">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="170"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                                    <TextBlock x:Name="DevicesHeader" Text="Накопители" Style="{StaticResource SectionHeader}" DockPanel.Dock="Left"/>
-                                    <Button x:Name="RefreshButton" Content="Обновить" DockPanel.Dock="Right" Padding="8,4"
-                                            Click="RefreshButton_Click"/>
-                                </DockPanel>
-                                <ListBox x:Name="DevicesList" Grid.Row="1" ItemsSource="{Binding Devices}"
-                                         SelectedItem="{Binding Selected, Mode=TwoWay}">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding DevicePath}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                                <Grid Grid.Row="2" Margin="0,8,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <ComboBox x:Name="DemoCombo" SelectedIndex="0" Margin="0,0,6,0">
-                                        <ComboBoxItem Content="Исправная карта"/>
-                                        <ComboBoxItem Content="Поддельная ёмкость"/>
-                                        <ComboBoxItem Content="Повреждённые блоки"/>
-                                        <ComboBoxItem Content="Медленная запись"/>
-                                    </ComboBox>
-                                    <Button x:Name="AddDemoButton" Grid.Column="1" Content="Добавить демо" Click="AddDemoButton_Click"/>
-                                </Grid>
-                                <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
-                                    <ItemsControl ItemsSource="{Binding DeviceDetails}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,2">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="112"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Key}" Style="{StaticResource MutedText}"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </Grid>
-                        </Border>
-                    </Grid>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="306"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
-                    <Grid Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="150"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock x:Name="DevicesHeader" Text="Накопители" Style="{StaticResource SectionHeader}" Margin="0"/>
+                                            <TextBlock Text="Выберите устройство для проверки" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <Button x:Name="RefreshButton" Grid.Column="1" Content="Обновить"
+                                                Padding="11,6" Click="RefreshButton_Click"/>
+                                    </Grid>
 
-                        <Border Grid.Row="0" Style="{StaticResource Card}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Margin="0,0,18,0">
-                                    <TextBlock x:Name="ModeHeader" Text="Режим проверки" Style="{StaticResource SectionHeader}"/>
-                                    <ComboBox x:Name="ModeCombo" SelectionChanged="ModeCombo_SelectionChanged">
-                                        <ComboBoxItem Content="Быстрая диагностика"/>
-                                        <ComboBoxItem Content="Полная безопасная"/>
-                                        <ComboBoxItem Content="Полная с уничтожением данных"/>
-                                        <ComboBoxItem Content="Тест производительности"/>
-                                    </ComboBox>
-                                    <TextBlock Text="{Binding ModeDescription}" Style="{StaticResource MutedText}"
-                                               TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="670"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="160">
-                                    <Button x:Name="StartButton" Content="Начать проверку" Style="{StaticResource AccentButton}"
-                                            IsEnabled="{Binding CanStart}" Click="StartButton_Click" Margin="0,0,0,7"/>
-                                    <Button x:Name="StopButton" Content="Остановить" Style="{StaticResource DangerButton}"
-                                            IsEnabled="{Binding CanStop}" Click="StopButton_Click"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Row="1" Style="{StaticResource Card}">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <DockPanel Grid.Row="0">
-                                    <TextBlock Text="{Binding Session.StageTitle}" FontWeight="SemiBold" DockPanel.Dock="Left"/>
-                                    <TextBlock Text="{Binding Session.OverallPercent, StringFormat={}{0:F1}%}" DockPanel.Dock="Right"/>
-                                </DockPanel>
-                                <ProgressBar Grid.Row="1" Value="{Binding Session.OverallPercent, Mode=OneWay}" Maximum="100" Margin="0,8,0,10"/>
-                                <UniformGrid Grid.Row="2" Columns="5">
-                                    <StackPanel><TextBlock Text="{Binding Session.WriteSpeed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="WriteCaption" Text="Запись" Style="{StaticResource MetricCaption}"/></StackPanel>
-                                    <StackPanel><TextBlock Text="{Binding Session.ReadSpeed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ReadCaption" Text="Чтение" Style="{StaticResource MetricCaption}"/></StackPanel>
-                                    <StackPanel><TextBlock Text="{Binding Session.Elapsed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ElapsedCaption" Text="Прошло" Style="{StaticResource MetricCaption}"/></StackPanel>
-                                    <StackPanel><TextBlock Text="{Binding Session.Eta}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="EtaCaption" Text="Осталось" Style="{StaticResource MetricCaption}"/></StackPanel>
-                                    <StackPanel><TextBlock Text="{Binding Session.ErrorCount}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ErrorsCaption" Text="Ошибки" Style="{StaticResource MetricCaption}"/></StackPanel>
-                                </UniformGrid>
-                            </Grid>
-                        </Border>
-
-                        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0">
-                            <TabControl>
-                                <TabItem x:Name="ChartTab" Header="График">
-                                    <controls:SpeedChartControl Points="{Binding Session.Samples}"
-                                                                SamplesVersion="{Binding Session.SamplesVersion}"
-                                                                MinHeight="230" Margin="0,10,0,0"/>
-                                </TabItem>
-                                <TabItem x:Name="MapTab" Header="Карта">
-                                    <StackPanel Margin="0,14,0,0">
-                                        <controls:DeviceMapControl Segments="{Binding Session.Map}"
-                                                                   MapVersion="{Binding Session.MapVersion}"
-                                                                   CapacityBytes="{Binding Selected.ReportedCapacityBytes}"
-                                                                   HeightPixels="52"/>
-                                        <WrapPanel Margin="0,14,0,0">
-                                            <TextBlock Text="● проверено" Foreground="#FF2FB56B" Margin="0,0,16,6"/>
-                                            <TextBlock Text="● повреждено" Foreground="#FFF0A13A" Margin="0,0,16,6"/>
-                                            <TextBlock Text="● перезапись" Foreground="#FFB06AD4" Margin="0,0,16,6"/>
-                                            <TextBlock Text="● ошибка чтения" Foreground="#FFE5534B" Margin="0,0,16,6"/>
-                                            <TextBlock Text="● не проверено" Foreground="#FF4A5466" Margin="0,0,16,6"/>
-                                        </WrapPanel>
-                                    </StackPanel>
-                                </TabItem>
-                                <TabItem x:Name="LogTab" Header="Журнал">
-                                    <ListBox ItemsSource="{Binding Session.Log}" Margin="0,8,0,0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox x:Name="DevicesList" Grid.Row="1" Margin="0,12,0,8" ItemsSource="{Binding Devices}"
+                                             SelectedItem="{Binding Selected, Mode=TwoWay}">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <Grid Margin="0,2">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="72"/>
-                                                        <ColumnDefinition Width="80"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding TimeUtc, StringFormat={}{0:HH:mm:ss}}" Style="{StaticResource MutedText}"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding Level}"/>
-                                                    <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <Border Width="6" Height="26" CornerRadius="3" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                    <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayName}"/>
+                                                        <TextBlock Text="{Binding DevicePath}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
                                                 </Grid>
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                </TabItem>
-                                <TabItem x:Name="VerdictTab" Header="Заключение">
-                                    <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Session.VerdictBadge}" FontSize="30" FontWeight="Bold"/>
-                                            <TextBlock Text="{Binding Session.VerdictTitle}" FontSize="20" FontWeight="SemiBold" Margin="0,3,0,8"/>
-                                            <TextBlock Text="{Binding Session.VerdictSummary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                                            <ItemsControl ItemsSource="{Binding Session.VerdictReasons}">
+
+                                    <Grid Grid.Row="2" Margin="0,3,0,12">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="DemoCombo" SelectedIndex="0" Margin="0,0,7,0">
+                                            <ComboBoxItem Content="Исправная карта"/><ComboBoxItem Content="Поддельная ёмкость"/>
+                                            <ComboBoxItem Content="Повреждённые блоки"/><ComboBoxItem Content="Медленная запись"/>
+                                        </ComboBox>
+                                        <Button x:Name="AddDemoButton" Grid.Column="1" Content="Добавить" Click="AddDemoButton_Click" Padding="10,7"/>
+                                    </Grid>
+
+                                    <Border Grid.Row="3" Style="{StaticResource SubCard}" Padding="12">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl ItemsSource="{Binding DeviceDetails}">
                                                 <ItemsControl.ItemTemplate>
-                                                    <DataTemplate><TextBlock Text="{Binding StringFormat=• {0}}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,3">
+                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="104"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Key}" Style="{StaticResource MutedText}"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Value}" TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding Value}" FontWeight="SemiBold" FontSize="12"/>
+                                                        </Grid>
+                                                    </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                        </StackPanel>
-                                    </ScrollViewer>
-                                </TabItem>
-                            </TabControl>
-                        </Border>
-                    </Grid>
-                </Grid>
-            </TabItem>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Grid>
+                            </Border>
 
-            <TabItem x:Name="SerialTab" Header="Серийная проверка">
-                <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="420"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock x:Name="SerialHeader" Text="Серийная проверка" Style="{StaticResource SectionHeader}"/>
-                            <TextBlock x:Name="SerialDescription" Text="Один профиль для партии карт. Подключайте накопители по одному — безопасные проверки начнутся автоматически."
-                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,16"/>
-                            <TextBlock Text="Приставка метки" Style="{StaticResource MutedText}"/>
-                            <TextBox Text="{Binding Serial.Prefix, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10"/>
-                            <TextBlock Text="Режим проверки" Style="{StaticResource MutedText}"/>
-                            <ComboBox x:Name="SerialModeCombo" Margin="0,4,0,10" SelectionChanged="SerialModeCombo_SelectionChanged">
-                                <ComboBoxItem Content="Быстрая диагностика"/>
-                                <ComboBoxItem Content="Полная безопасная"/>
-                                <ComboBoxItem Content="Полная с уничтожением данных"/>
-                                <ComboBoxItem Content="Тест производительности"/>
-                            </ComboBox>
-                            <TextBlock Text="Комментарий к следующей карте" Style="{StaticResource MutedText}"/>
-                            <TextBox Text="{Binding Serial.PendingComment, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,14"/>
-                            <Button x:Name="SerialStartButton" Content="Начать партию" Style="{StaticResource AccentButton}"
-                                    Click="SerialStartButton_Click" Margin="0,0,0,7"/>
-                            <Button x:Name="SerialStopButton" Content="Завершить партию" Click="SerialStopButton_Click"/>
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Style="{StaticResource Card}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="168"/></Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,20,0">
+                                            <TextBlock x:Name="ModeHeader" Text="Режим проверки" Style="{StaticResource SectionHeader}"/>
+                                            <ComboBox x:Name="ModeCombo" SelectionChanged="ModeCombo_SelectionChanged">
+                                                <ComboBoxItem Content="Быстрая диагностика"/><ComboBoxItem Content="Полная безопасная"/>
+                                                <ComboBoxItem Content="Полная с уничтожением данных"/><ComboBoxItem Content="Тест производительности"/>
+                                            </ComboBox>
+                                            <TextBlock Text="{Binding ModeDescription}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Button x:Name="StartButton" Content="Начать проверку" Style="{StaticResource AccentButton}"
+                                                    IsEnabled="{Binding CanStart}" Click="StartButton_Click" Margin="0,0,0,8"/>
+                                            <Button x:Name="StopButton" Content="Остановить" Style="{StaticResource DangerButton}"
+                                                    IsEnabled="{Binding CanStop}" Click="StopButton_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Row="1" Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Session.StageTitle}" FontSize="14" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Session.OverallPercent, StringFormat={}{0:F1}%}"
+                                                       Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+                                        </Grid>
+                                        <ProgressBar Value="{Binding Session.OverallPercent, Mode=OneWay}" Maximum="100" Margin="0,9,0,12"/>
+                                        <UniformGrid Columns="5">
+                                            <Border Style="{StaticResource SubCard}" Margin="0,0,6,0"><StackPanel><TextBlock Text="{Binding Session.WriteSpeed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="WriteCaption" Text="Запись" Style="{StaticResource MetricCaption}"/></StackPanel></Border>
+                                            <Border Style="{StaticResource SubCard}" Margin="0,0,6,0"><StackPanel><TextBlock Text="{Binding Session.ReadSpeed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ReadCaption" Text="Чтение" Style="{StaticResource MetricCaption}"/></StackPanel></Border>
+                                            <Border Style="{StaticResource SubCard}" Margin="0,0,6,0"><StackPanel><TextBlock Text="{Binding Session.Elapsed}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ElapsedCaption" Text="Прошло" Style="{StaticResource MetricCaption}"/></StackPanel></Border>
+                                            <Border Style="{StaticResource SubCard}" Margin="0,0,6,0"><StackPanel><TextBlock Text="{Binding Session.Eta}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="EtaCaption" Text="Осталось" Style="{StaticResource MetricCaption}"/></StackPanel></Border>
+                                            <Border Style="{StaticResource SubCard}"><StackPanel><TextBlock Text="{Binding Session.ErrorCount}" Style="{StaticResource MetricValue}"/><TextBlock x:Name="ErrorsCaption" Text="Ошибки" Style="{StaticResource MetricCaption}"/></StackPanel></Border>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0" Padding="16,14">
+                                    <TabControl Style="{StaticResource ContentTabs}">
+                                        <TabItem x:Name="ChartTab" Header="График" Style="{StaticResource ContentTabItem}">
+                                            <Border Style="{StaticResource SubCard}" Padding="0">
+                                                <controls:SpeedChartControl Points="{Binding Session.Samples}" SamplesVersion="{Binding Session.SamplesVersion}" MinHeight="170"/>
+                                            </Border>
+                                        </TabItem>
+                                        <TabItem x:Name="MapTab" Header="Карта" Style="{StaticResource ContentTabItem}">
+                                            <StackPanel Margin="2,8,2,0">
+                                                <TextBlock Text="Распределение проверенных областей" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                                <controls:DeviceMapControl Segments="{Binding Session.Map}" MapVersion="{Binding Session.MapVersion}"
+                                                                           CapacityBytes="{Binding Selected.ReportedCapacityBytes}" HeightPixels="58"/>
+                                                <WrapPanel Margin="0,14,0,0">
+                                                    <TextBlock Text="● Проверено" Foreground="#FF3DD598" Margin="0,0,18,6"/>
+                                                    <TextBlock Text="● Повреждено" Foreground="#FFF3B95F" Margin="0,0,18,6"/>
+                                                    <TextBlock Text="● Перезапись" Foreground="#FFA78BFA" Margin="0,0,18,6"/>
+                                                    <TextBlock Text="● Ошибка чтения" Foreground="#FFF06B70" Margin="0,0,18,6"/>
+                                                    <TextBlock Text="● Не проверено" Foreground="{DynamicResource SubtleBrush}" Margin="0,0,18,6"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </TabItem>
+                                        <TabItem x:Name="LogTab" Header="Журнал" Style="{StaticResource ContentTabItem}">
+                                            <ListBox ItemsSource="{Binding Session.Log}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,2"><Grid.ColumnDefinitions><ColumnDefinition Width="72"/><ColumnDefinition Width="78"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding TimeUtc, StringFormat={}{0:HH:mm:ss}}" Style="{StaticResource MutedText}"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Level}" Foreground="{DynamicResource AccentBrush}"/>
+                                                            <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap"/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </TabItem>
+                                        <TabItem x:Name="VerdictTab" Header="Заключение" Style="{StaticResource ContentTabItem}">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <StackPanel Margin="4,4,4,0">
+                                                    <TextBlock Text="{Binding Session.VerdictBadge}" FontSize="30" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                                    <TextBlock Text="{Binding Session.VerdictTitle}" FontSize="20" FontWeight="SemiBold" Margin="0,3,0,8"/>
+                                                    <TextBlock Text="{Binding Session.VerdictSummary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                                    <ItemsControl ItemsSource="{Binding Session.VerdictReasons}">
+                                                        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat=• {0}}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </TabItem>
+                                    </TabControl>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="SerialTab" Header="Серийная проверка" Tag="▦" Style="{StaticResource NavigationTabItem}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock x:Name="SerialHeader" Text="Серийная проверка" Style="{StaticResource PageTitle}"/>
+                            <TextBlock x:Name="SerialDescription" Text="Один профиль для партии накопителей с автоматическим запуском безопасных проверок" Style="{StaticResource PageSubtitle}"/>
                         </StackPanel>
-                    </Border>
-                    <StackPanel Grid.Column="2">
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Serial.BatchTitle}" FontSize="20" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Serial.LastResult}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                                <TextBlock Text="{Binding Serial.StatsText}" Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Text="Результаты партии" Style="{StaticResource SectionHeader}"/>
-                                <DataGrid ItemsSource="{Binding Serial.BatchResults}" IsReadOnly="True" MinHeight="260">
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="360"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource Card}" Margin="0">
+                                <StackPanel>
+                                    <TextBlock Text="Параметры партии" Style="{StaticResource SectionHeader}"/>
+                                    <TextBlock Text="Приставка метки" Style="{StaticResource MutedText}"/>
+                                    <TextBox Text="{Binding Serial.Prefix, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,14"/>
+                                    <TextBlock Text="Режим проверки" Style="{StaticResource MutedText}"/>
+                                    <ComboBox x:Name="SerialModeCombo" Margin="0,5,0,14" SelectionChanged="SerialModeCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Быстрая диагностика"/><ComboBoxItem Content="Полная безопасная"/>
+                                        <ComboBoxItem Content="Полная с уничтожением данных"/><ComboBoxItem Content="Тест производительности"/>
+                                    </ComboBox>
+                                    <TextBlock Text="Комментарий к следующей карте" Style="{StaticResource MutedText}"/>
+                                    <TextBox Text="{Binding Serial.PendingComment, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,0,18"/>
+                                    <Button x:Name="SerialStartButton" Content="Начать партию" Style="{StaticResource AccentButton}" Click="SerialStartButton_Click" Margin="0,0,0,8"/>
+                                    <Button x:Name="SerialStopButton" Content="Завершить партию" Style="{StaticResource DangerButton}" Click="SerialStopButton_Click"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Column="2">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Border Style="{StaticResource Card}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Serial.BatchTitle}" FontSize="21" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Serial.LastResult}" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource SubCard}" Margin="20,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Serial.StatsText}" Style="{StaticResource MutedText}"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
+                                    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                        <TextBlock Text="Результаты партии" Style="{StaticResource SectionHeader}"/>
+                                        <DataGrid Grid.Row="1" ItemsSource="{Binding Serial.BatchResults}" IsReadOnly="True">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Метка" Binding="{Binding DisplayTitle}" Width="*"/>
+                                                <DataGridTextColumn Header="Вердикт" Binding="{Binding Verdict}" Width="120"/>
+                                                <DataGridTextColumn Header="Ошибок" Binding="{Binding ErrorCount}" Width="80"/>
+                                                <DataGridTextColumn Header="Запись, МБ/с" Binding="{Binding SeqWriteMbps, StringFormat=F1}" Width="120"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="HistoryTab" Header="История проверок" Tag="◷" Style="{StaticResource NavigationTabItem}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="История проверок" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="Результаты, сравнение запусков и экспорт отчётов" Style="{StaticResource PageSubtitle}"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="1"/><RowDefinition Height="190"/></Grid.RowDefinitions>
+                                <Grid Margin="0,0,0,12">
+                                    <CheckBox x:Name="OnlyDeviceCheck" Content="Только выбранное устройство" IsChecked="{Binding History.OnlySelectedDevice}" VerticalAlignment="Center"/>
+                                    <Button x:Name="HistoryRefreshButton" Content="Обновить" Click="HistoryRefreshButton_Click" HorizontalAlignment="Right" Padding="14,6"/>
+                                </Grid>
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding History.Records}" SelectedItem="{Binding History.SelectedRecord, Mode=TwoWay}" IsReadOnly="True">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Метка" Binding="{Binding DisplayTitle}" Width="*"/>
-                                        <DataGridTextColumn Header="Вердикт" Binding="{Binding Verdict}" Width="120"/>
-                                        <DataGridTextColumn Header="Ошибок" Binding="{Binding ErrorCount}" Width="80"/>
-                                        <DataGridTextColumn Header="Запись, МБ/с" Binding="{Binding SeqWriteMbps, StringFormat=F1}" Width="115"/>
+                                        <DataGridTextColumn Header="Устройство" Binding="{Binding DisplayTitle}" Width="2*"/>
+                                        <DataGridTextColumn Header="Дата" Binding="{Binding StartedUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="145"/>
+                                        <DataGridTextColumn Header="Режим" Binding="{Binding Mode}" Width="135"/>
+                                        <DataGridTextColumn Header="Вердикт" Binding="{Binding Verdict}" Width="110"/>
+                                        <DataGridTextColumn Header="Охват" Binding="{Binding CoveragePercent, StringFormat={}{0:F1}%}" Width="80"/>
+                                        <DataGridTextColumn Header="Ошибок" Binding="{Binding ErrorCount}" Width="75"/>
+                                        <DataGridTextColumn Header="Запись" Binding="{Binding SeqWriteMbps, StringFormat={}{0:F1}}" Width="80"/>
+                                        <DataGridTextColumn Header="Чтение" Binding="{Binding SeqReadMbps, StringFormat={}{0:F1}}" Width="80"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
-                            </StackPanel>
+                                <Border Grid.Row="2" Background="{DynamicResource BorderBrush}"/>
+                                <Grid Grid.Row="3" Margin="0,14,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="360"/></Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding History.Details, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                        <Button Content="Сравнить проверки" IsEnabled="{Binding History.CanCompare}" Click="CompareHistoryButton_Click" Margin="0,0,0,9"/>
+                                        <Grid Margin="0,0,0,9">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Выбранная проверка" Style="{StaticResource MutedText}" Margin="0,0,0,5"/>
+                                                <UniformGrid Columns="3">
+                                                    <Button Content="HTML" Click="ExportSelectedHtml_Click" Margin="0,0,4,0" Padding="4"/>
+                                                    <Button Content="CSV" Click="ExportSelectedCsv_Click" Margin="0,0,4,0" Padding="4"/>
+                                                    <Button Content="JSON" Click="ExportSelectedJson_Click" Padding="4"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Вся история" Style="{StaticResource MutedText}" Margin="0,0,0,5"/>
+                                                <UniformGrid Columns="3">
+                                                    <Button Content="HTML" Click="ExportAllHtml_Click" Margin="0,0,4,0" Padding="4"/>
+                                                    <Button Content="CSV" Click="ExportAllCsv_Click" Margin="0,0,4,0" Padding="4"/>
+                                                    <Button Content="JSON" Click="ExportAllJson_Click" Padding="4"/>
+                                                </UniformGrid>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Button Content="Очистить историю" Style="{StaticResource DangerButton}" Click="ClearHistoryButton_Click" Padding="5"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
                         </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="SettingsTab" Header="Настройки" Tag="⚙" Style="{StaticResource NavigationTabItem}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="Настройки" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="Интерфейс, поведение проверок и обновления" Style="{StaticResource PageSubtitle}"/>
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="AppearanceHeader" Text="Интерфейс" Style="{StaticResource SectionHeader}"/>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                            <StackPanel VerticalAlignment="Center"><TextBlock Text="Тема" FontWeight="SemiBold"/><TextBlock Text="Цветовая схема приложения" Style="{StaticResource MutedText}"/></StackPanel>
+                                            <ComboBox x:Name="ThemeCombo" Grid.Column="1" SelectionChanged="ThemeCombo_SelectionChanged"><ComboBoxItem Content="Тёмная"/><ComboBoxItem Content="Светлая"/></ComboBox>
+                                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,14,0,0"><TextBlock Text="Язык / Language" FontWeight="SemiBold"/><TextBlock Text="Язык элементов интерфейса" Style="{StaticResource MutedText}"/></StackPanel>
+                                            <ComboBox x:Name="LanguageCombo" Grid.Row="1" Grid.Column="1" Margin="0,14,0,0" SelectionChanged="LanguageCombo_SelectionChanged"><ComboBoxItem Content="Русский"/><ComboBoxItem Content="English"/></ComboBox>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="BehaviorHeader" Text="Проверки и обновления" Style="{StaticResource SectionHeader}"/>
+                                        <CheckBox x:Name="UpdatesCheck" Content="Проверять обновления при запуске" IsChecked="{Binding Settings.CheckUpdates}" Margin="0,0,0,16"/>
+                                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+                                            <StackPanel><TextBlock Text="Порог медленной записи" FontWeight="SemiBold"/><TextBlock Text="МБ/с, 0 — отключить предупреждение" Style="{StaticResource MutedText}"/></StackPanel>
+                                            <TextBox Grid.Column="1" Text="{Binding Settings.LowWriteSpeed, UpdateSourceTrigger=LostFocus}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel><TextBlock Text="Обновления" Style="{StaticResource SectionHeader}"/><TextBlock Text="{Binding Update.Status}" TextWrapping="Wrap"/><TextBlock Text="{Binding Settings.DataLocation}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,9,0,0"/></StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                                            <Button x:Name="CheckUpdateButton" Content="Проверить обновления" Click="CheckUpdateButton_Click" Margin="0,0,0,8"/>
+                                            <Button x:Name="DownloadUpdateButton" Content="Скачать" Style="{StaticResource AccentButton}" Visibility="Collapsed" Click="DownloadUpdateButton_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+
+            <Border Grid.Row="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,0">
+                <Grid>
+                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" Margin="0,0,7,0"/>
+                        <TextBlock Text="Система готова" Style="{StaticResource MutedText}"/>
                     </StackPanel>
                 </Grid>
-            </TabItem>
-
-            <TabItem x:Name="HistoryTab" Header="История">
-                <Grid Margin="0,12,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="220"/>
-                    </Grid.RowDefinitions>
-                    <Border Grid.Row="0" Style="{StaticResource Card}">
-                        <Grid>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                                <CheckBox x:Name="OnlyDeviceCheck" Content="Только выбранное устройство"
-                                          IsChecked="{Binding History.OnlySelectedDevice}" DockPanel.Dock="Left"/>
-                                <Button x:Name="HistoryRefreshButton" Content="Обновить" Click="HistoryRefreshButton_Click" DockPanel.Dock="Right" Padding="8,4"/>
-                            </DockPanel>
-                            <DataGrid Grid.Row="1" ItemsSource="{Binding History.Records}"
-                                      SelectedItem="{Binding History.SelectedRecord, Mode=TwoWay}" IsReadOnly="True">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Устройство" Binding="{Binding DisplayTitle}" Width="2*"/>
-                                    <DataGridTextColumn Header="Дата" Binding="{Binding StartedUtc, StringFormat={}{0:dd.MM.yyyy HH:mm}}" Width="145"/>
-                                    <DataGridTextColumn Header="Режим" Binding="{Binding Mode}" Width="140"/>
-                                    <DataGridTextColumn Header="Вердикт" Binding="{Binding Verdict}" Width="110"/>
-                                    <DataGridTextColumn Header="Охват" Binding="{Binding CoveragePercent, StringFormat={}{0:F1}%}" Width="80"/>
-                                    <DataGridTextColumn Header="Ошибок" Binding="{Binding ErrorCount}" Width="70"/>
-                                    <DataGridTextColumn Header="Запись" Binding="{Binding SeqWriteMbps, StringFormat={}{0:F1}}" Width="80"/>
-                                    <DataGridTextColumn Header="Чтение" Binding="{Binding SeqReadMbps, StringFormat={}{0:F1}}" Width="80"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
-                    </Border>
-                    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <TextBox Text="{Binding History.Details, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
-                                     VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
-                            <StackPanel Grid.Column="1" Margin="12,0,0,0" Width="170">
-                                <Button Content="Сравнить проверки" IsEnabled="{Binding History.CanCompare}" Click="CompareHistoryButton_Click" Margin="0,0,0,8"/>
-                                <TextBlock Text="Экспорт выбранного" Style="{StaticResource MutedText}" Margin="0,0,0,5"/>
-                                <UniformGrid Columns="3" Margin="0,0,0,10">
-                                    <Button Content="HTML" Click="ExportSelectedHtml_Click" Margin="0,0,4,0" Padding="4"/>
-                                    <Button Content="CSV" Click="ExportSelectedCsv_Click" Margin="0,0,4,0" Padding="4"/>
-                                    <Button Content="JSON" Click="ExportSelectedJson_Click" Padding="4"/>
-                                </UniformGrid>
-                                <TextBlock Text="Экспорт всей истории" Style="{StaticResource MutedText}" Margin="0,0,0,5"/>
-                                <UniformGrid Columns="3" Margin="0,0,0,10">
-                                    <Button Content="HTML" Click="ExportAllHtml_Click" Margin="0,0,4,0" Padding="4"/>
-                                    <Button Content="CSV" Click="ExportAllCsv_Click" Margin="0,0,4,0" Padding="4"/>
-                                    <Button Content="JSON" Click="ExportAllJson_Click" Padding="4"/>
-                                </UniformGrid>
-                                <Button Content="Очистить историю" Style="{StaticResource DangerButton}" Click="ClearHistoryButton_Click"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <TabItem x:Name="SettingsTab" Header="Настройки">
-                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel MaxWidth="720" HorizontalAlignment="Left">
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock x:Name="AppearanceHeader" Text="Интерфейс" Style="{StaticResource SectionHeader}"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="240"/></Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                    <TextBlock Text="Тема" VerticalAlignment="Center"/>
-                                    <ComboBox x:Name="ThemeCombo" Grid.Column="1" SelectionChanged="ThemeCombo_SelectionChanged">
-                                        <ComboBoxItem Content="Тёмная"/>
-                                        <ComboBoxItem Content="Светлая"/>
-                                    </ComboBox>
-                                    <TextBlock Grid.Row="1" Text="Язык / Language" VerticalAlignment="Center" Margin="0,10,0,0"/>
-                                    <ComboBox x:Name="LanguageCombo" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" SelectionChanged="LanguageCombo_SelectionChanged">
-                                        <ComboBoxItem Content="Русский"/>
-                                        <ComboBoxItem Content="English"/>
-                                    </ComboBox>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock x:Name="BehaviorHeader" Text="Проверки и обновления" Style="{StaticResource SectionHeader}"/>
-                                <CheckBox x:Name="UpdatesCheck" Content="Проверять обновления при запуске"
-                                          IsChecked="{Binding Settings.CheckUpdates}" Margin="0,0,0,12"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="Порог медленной записи, МБ/с (0 — отключить)" VerticalAlignment="Center"/>
-                                    <TextBox Grid.Column="1" Text="{Binding Settings.LowWriteSpeed, UpdateSourceTrigger=LostFocus}"/>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Text="Данные" Style="{StaticResource SectionHeader}"/>
-                                <TextBlock Text="{Binding Settings.DataLocation}" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel>
-                                <TextBlock Text="Обновления" Style="{StaticResource SectionHeader}"/>
-                                <TextBlock Text="{Binding Update.Status}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                <WrapPanel>
-                                    <Button x:Name="CheckUpdateButton" Content="Проверить обновления" Click="CheckUpdateButton_Click" Margin="0,0,8,0"/>
-                                    <Button x:Name="DownloadUpdateButton" Content="Скачать" Style="{StaticResource AccentButton}"
-                                            Visibility="Collapsed" Click="DownloadUpdateButton_Click"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-        </TabControl>
-
-        <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="0,1,0,0" Padding="16,7">
-            <DockPanel>
-                <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"/>
-                <TextBlock DockPanel.Dock="Right" Text="F5 — обновить устройства" Style="{StaticResource MutedText}"/>
-            </DockPanel>
-        </Border>
-    </Grid>
+            </Border>
+        </Grid>
+    </Border>
 </Window>
